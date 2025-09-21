@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Editar Producto</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Editar Producto</h1>
+
+<!-- Formulario para editar -->
+<form id="form-editar" enctype="multipart/form-data">
+  <input type="hidden" name="id" id="id">
+  <input type="text" name="nombre" id="nombre" required>
+  <input type="number" step="0.01" name="precio_compra" id="precio_compra" required>
+  <input type="number" step="0.01" name="precio_venta" id="precio_venta" required>
+  <input type="number" step="0.01" name="precio_mayor" id="precio_mayor" required>
+  <textarea name="descripcion" id="descripcion" placeholder="Descripción del producto"></textarea>
+  
+  <p>Foto actual:</p>
+  <div id="foto-actual"></div>
+  
+  <input type="file" name="foto" id="foto" accept="image/*">
+  <button type="submit">Actualizar</button>
+</form>
+
+<script>
+// Obtener ID del producto desde la URL
+const params = new URLSearchParams(window.location.search);
+const id = params.get('id');
+
+// Función para cargar los datos del producto
+function cargarProducto() {
+  fetch('obtener_producto.php?id=' + id)
+    .then(response => response.json())
+    .then(producto => {
+      document.getElementById('id').value = producto.id;
+      document.getElementById('nombre').value = producto.nombre;
+      document.getElementById('precio_compra').value = producto.precio_compra;
+      document.getElementById('precio_venta').value = producto.precio_venta;
+      document.getElementById('precio_mayor').value = producto.precio_mayor;
+      document.getElementById('descripcion').value = producto.descripcion;
+
+      if (producto.foto) {
+        document.getElementById('foto-actual').innerHTML = `<img src="imagenes/${producto.foto}" width="100">`;
+      } else {
+        document.getElementById('foto-actual').textContent = 'Sin foto';
+      }
+    });
+}
+
+// Función para enviar los cambios
+document.getElementById('form-editar').addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  const formData = new FormData(this);
+
+  fetch('actualizar.php', {
+    method: 'POST',
+    body: formData
+  })
+  .then(response => response.text())
+  .then(mensaje => {
+    alert(mensaje);
+    window.location.href = 'index.html'; // Volver al listado
+  });
+});
+
+// Cargar datos al iniciar
+cargarProducto();
+</script>
+
+</body>
+</html>
